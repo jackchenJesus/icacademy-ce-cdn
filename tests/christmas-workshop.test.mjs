@@ -74,6 +74,19 @@ test("short-term-courses-hub: CHRISTMAS_PAGE_URL is non-empty", () => {
   assert.ok(hubSrc.includes("/zh/short-term-course/christmas-workshop-2026"));
 });
 
+test("christmas-workshop-2026 inlines WhatsApp GTM tracking", () => {
+  assert.ok(parentSrc.includes("IC_WHATSAPP_TRACKING_START"));
+  assert.ok(parentSrc.includes('event: "whatsapp_click"'));
+  assert.ok(parentSrc.includes("trackChristmasWaClick"));
+  assert.match(parentSrc, /wa\\.me/i);
+});
+
+test("christmas-workshop-course inlines WhatsApp GTM tracking", () => {
+  assert.ok(courseSrc.includes("IC_WHATSAPP_TRACKING_START"));
+  assert.ok(courseSrc.includes('event: "whatsapp_click"'));
+  assert.ok(courseSrc.includes("trackChristmasWaClick"));
+});
+
 test("christmas-workshop-course: no tel or office phone numbers", () => {
   assert.doesNotMatch(courseSrc, /tel:/i);
   assert.doesNotMatch(courseSrc, /2711\s*3006/);
@@ -223,6 +236,73 @@ test("christmas-workshop-course: VERIFIED_RELATED_PATHS live EN+ZH", async () =>
   }
 });
 
+test("christmas-workshop-2026: WhatsApp clicks push whatsapp_click to dataLayer", async () => {
+  {
+    const { win, el } = await renderChristmasWorkshop("/short-term-course/christmas-workshop-2026");
+    const heroWa = el.shadowRoot.querySelector(".hero a[href*='wa.me']");
+    assert.ok(heroWa, "hero WhatsApp link");
+    heroWa.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+    assert.equal(win.dataLayer.length, 1);
+    const heroRow = win.dataLayer[0];
+    assert.equal(heroRow.event, "whatsapp_click");
+    assert.equal(heroRow.page_path, "/short-term-course/christmas-workshop-2026");
+    assert.equal(heroRow.whatsapp_destination, "wa.me");
+    assert.equal(heroRow.cta_location, "hero");
+    assert.match(heroRow.course_name, /Christmas Art Workshops/);
+    await win.happyDOM.abort();
+    win.close();
+  }
+  {
+    const { win, el } = await renderChristmasWorkshop("/zh/short-term-course/christmas-workshop-2026");
+    const cardWa = el.shadowRoot.querySelector("article.card a[href*='wa.me']");
+    assert.ok(cardWa, "card WhatsApp link");
+    cardWa.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+    assert.equal(win.dataLayer.length, 1);
+    assert.equal(win.dataLayer[0].cta_location, "content");
+    await win.happyDOM.abort();
+    win.close();
+  }
+  {
+    const { win, el } = await renderChristmasWorkshop("/short-term-course/christmas-workshop-2026");
+    const finalWa = el.shadowRoot.querySelector(".final a[href*='wa.me']");
+    assert.ok(finalWa, "final WhatsApp link");
+    finalWa.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+    assert.equal(win.dataLayer.length, 1);
+    assert.equal(win.dataLayer[0].cta_location, "final");
+    await win.happyDOM.abort();
+    win.close();
+  }
+  {
+    const { win, el } = await renderChristmasWorkshop("/short-term-course/christmas-workshop-2026");
+    const heroWa = el.shadowRoot.querySelector(".hero a[href*='wa.me']");
+    heroWa.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+    heroWa.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+    assert.equal(win.dataLayer.length, 1, "dedupe lock should prevent double fire");
+    await win.happyDOM.abort();
+    win.close();
+  }
+});
+
+test("christmas-workshop-course: WhatsApp CTA pushes whatsapp_click to dataLayer", async () => {
+  const url = "https://www.icacademy.com.hk/zh/short-term-course/christmas-workshop-2026/dreamy-candy-house";
+  const win = new Window({ url, settings: { disableIframePageLoading: true } });
+  win.dataLayer = [];
+  win.eval(courseSrc);
+  const el = win.document.createElement("christmas-workshop-course");
+  win.document.body.appendChild(el);
+  const wa = el.shadowRoot.querySelector(".cta a.button");
+  assert.ok(wa, "course WhatsApp CTA");
+  wa.dispatchEvent(new win.MouseEvent("click", { bubbles: true, cancelable: true }));
+  assert.equal(win.dataLayer.length, 1);
+  const row = win.dataLayer[0];
+  assert.equal(row.event, "whatsapp_click");
+  assert.equal(row.page_path, "/zh/short-term-course/christmas-workshop-2026/dreamy-candy-house");
+  assert.equal(row.whatsapp_destination, "wa.me");
+  assert.match(row.course_name, /夢幻甜蜜糖果屋/);
+  await win.happyDOM.abort();
+  win.close();
+});
+
 test("christmas-workshop-2026: detail links for 7 courses only", () => {
   for (const slug of SLUGS) {
     assert.ok(parentSrc.includes(`slug: '${slug}'`), `parent missing slug ${slug}`);
@@ -241,6 +321,7 @@ async function renderChristmasWorkshop(pathname) {
     url: `https://www.icacademy.com.hk${pathname}`,
     settings: { disableIframePageLoading: true },
   });
+  win.dataLayer = [];
   win.eval(parentSrc);
   const el = win.document.createElement("christmas-workshop-2026");
   win.document.body.appendChild(el);
