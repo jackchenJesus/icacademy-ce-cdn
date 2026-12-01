@@ -26,6 +26,29 @@ const IMG = {
 
 const SLIDES = [IMG.heroLg, IMG.slide2, IMG.slide3, IMG.slide4, IMG.slide5];
 
+const HERO_SLIDE_ALT = [
+  {
+    en: "Clay artwork of two Shiba Inu puppies under a rainbow, made at IC Academy",
+    zh: "IC Academy 黏土作品：彩虹下的兩隻柴犬",
+  },
+  {
+    en: "Student drawing of a soldier in tactical gear, displayed at IC Academy",
+    zh: "IC Academy 學員作品：戰術裝備士兵畫像",
+  },
+  {
+    en: "Student mixed-media drawing of a cat with flowers and apples, displayed at IC Academy",
+    zh: "IC Academy 學員作品：貓、花卉與蘋果的混合媒材畫",
+  },
+  {
+    en: "Student paintings of window views hanging in the IC Academy studio",
+    zh: "IC Academy 畫室展出的窗景油畫作品",
+  },
+  {
+    en: "Three framed student paintings of horses and a carousel hanging at IC Academy",
+    zh: "IC Academy 畫室牆上三幅裝裱的馬兒與旋轉木馬學員作品",
+  },
+];
+
 (function preloadHeroLcp() {
   try {
     if (document.querySelector("link[data-home-hub-hero-preload]")) return;
@@ -985,10 +1008,11 @@ class HomeHub extends HTMLElement {
         <section class="hero" aria-label="${t("Homepage slideshow", "首頁圖片輪播")}">
           <div class="hero-slides">
             ${SLIDES.map((src, i) => {
+              const alt = t(HERO_SLIDE_ALT[i].en, HERO_SLIDE_ALT[i].zh);
               if (i === 0) {
-                return `<img src="${IMG.heroSm}" srcset="${IMG.heroSm} 640w, ${IMG.hero} 960w, ${IMG.heroLg} 1280w" sizes="100vw" alt="" fetchpriority="high" decoding="async" class="${i === this._slide ? "is-active" : ""}" width="1280" height="720" />`;
+                return `<img src="${IMG.heroSm}" srcset="${IMG.heroSm} 640w, ${IMG.hero} 960w, ${IMG.heroLg} 1280w" sizes="100vw" alt="${alt}" fetchpriority="high" decoding="async" class="${i === this._slide ? "is-active" : ""}" width="1280" height="720" />`;
               }
-              return `<img src="${src}" alt="" loading="lazy" decoding="async" class="${i === this._slide ? "is-active" : ""}" width="1280" height="900" ${i === 1 ? 'style="object-fit:contain;object-position:75% center;background:#e9e7e3"' : ""} />`;
+              return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" class="${i === this._slide ? "is-active" : ""}" width="1280" height="900" ${i === 1 ? 'style="object-fit:contain;object-position:75% center;background:#e9e7e3"' : ""} />`;
             }).join("")}
           </div>
           <button class="hero-arrow prev" type="button" data-action="prev" aria-label="${t("Previous", "上一張")}">‹</button>
