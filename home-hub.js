@@ -1,12 +1,25 @@
 /**
  * IC Academy Home – Custom Element
  * Tag name: home-hub
- * Version: 2026-11-04-v5 (hat positioned in unclipped header)
+ * Version: 2026-12-04-v6 (homepage promo bar + hat positioned in unclipped header)
  * Full homepage including hero slideshow.
  * Full-bleed uses viewport-centered margin (same as trial-class-hub) to avoid sideways shift.
  * Locale via URL /zh, html lang, or attribute locale="en"|"zh" (default en).
  */
 const WA_DEFAULT = "https://wa.me/85265808022";
+
+/** Homepage promo strip (EN + ZH). Set enabled to false to hide without removing code. */
+const HOME_PROMO_BAR = {
+  enabled: true,
+  text: {
+    en: "NEWS!!!Let's come and join our FUN & JOY【2026 Christmas Workshop】",
+    zh: "NEWS!!!快來參加我們的 FUN & JOY【2026 聖誕藝術工作坊】",
+  },
+  href: {
+    en: "/short-term-course/christmas-workshop-2026",
+    zh: "/zh/short-term-course/christmas-workshop-2026",
+  },
+};
 
 function mediaUrl(id, w, h, q = 75) {
   return `https://static.wixstatic.com/media/${id}/v1/fill/w_${w},h_${h},al_c,q_${q},enc_auto/${id}`;
@@ -699,9 +712,110 @@ class HomeHub extends HTMLElement {
     this._xmasFrame = null;
   }
 
+  _injectPromoBarStyles() {
+    if (document.getElementById("icacademy-home-promo-style")) return;
+    const style = document.createElement("style");
+    style.id = "icacademy-home-promo-style";
+    style.textContent = `
+      .icacademy-home-promo{width:100%;box-sizing:border-box;background:#f5b7c0;border-bottom:1px solid rgba(24,45,60,.08);position:relative;z-index:9990}
+      .icacademy-home-promo__link{display:flex;align-items:flex-start;gap:10px;max-width:1440px;margin:0 auto;padding:10px 16px;color:#182d3c;text-decoration:underline;text-underline-offset:2px;font-size:15px;line-height:1.45;font-weight:600;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+      .icacademy-home-promo__link:hover,.icacademy-home-promo__link:focus-visible{color:#0f1f2a}
+      .icacademy-home-promo__icon{flex:0 0 20px;width:20px;height:20px;margin-top:1px}
+      .icacademy-home-promo__icon svg{display:block;width:100%;height:100%}
+      .icacademy-home-promo__text{flex:1 1 auto;min-width:0}
+      @media (min-width:900px){.icacademy-home-promo__link{padding:11px 28px;font-size:16px;align-items:center}.icacademy-home-promo__icon{margin-top:0}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  _promoBarIconSvg() {
+    return '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.2v.35M9.15 9.25h1.7L9.9 13.8h.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  _syncPromoBarContent() {
+    if (!this._promoBar || !this._promoLink || !this._promoText) return;
+    const text = this.isEn ? HOME_PROMO_BAR.text.en : HOME_PROMO_BAR.text.zh;
+    const href = this.isEn ? HOME_PROMO_BAR.href.en : HOME_PROMO_BAR.href.zh;
+    this._promoLink.href = href;
+    this._promoLink.setAttribute("aria-label", text);
+    this._promoText.textContent = text;
+    this._promoBar.setAttribute("aria-label", this.isEn ? "News and promotions" : "最新消息及推廣");
+  }
+
+  _attachPromoBarDom() {
+    if (!this._promoBar) return false;
+    const header = document.getElementById("SITE_HEADER") || document.querySelector("header");
+    if (!header || !header.parentElement) return false;
+    const pages = document.getElementById("PAGES_CONTAINER");
+    if (pages && header.nextElementSibling === pages) {
+      if (this._promoBar.nextElementSibling !== pages) {
+        header.parentElement.insertBefore(this._promoBar, pages);
+      }
+    } else if (header.nextElementSibling !== this._promoBar) {
+      header.insertAdjacentElement("afterend", this._promoBar);
+    }
+    return true;
+  }
+
+  _schedulePromoBarMount(attempt = 0) {
+    if (!HOME_PROMO_BAR.enabled || !this.isConnected) return;
+    if (this._attachPromoBarDom()) {
+      if (this._promoRetryTimer) {
+        clearTimeout(this._promoRetryTimer);
+        this._promoRetryTimer = null;
+      }
+      return;
+    }
+    if (attempt >= 12) return;
+    this._promoRetryTimer = window.setTimeout(() => this._schedulePromoBarMount(attempt + 1), 250);
+  }
+
+  _startPromoBar() {
+    if (!HOME_PROMO_BAR.enabled) return;
+    this._injectPromoBarStyles();
+    if (!this._promoBar) {
+      const bar = document.createElement("div");
+      bar.id = "icacademy-home-promo";
+      bar.className = "icacademy-home-promo";
+      bar.setAttribute("role", "region");
+      const link = document.createElement("a");
+      link.className = "icacademy-home-promo__link";
+      link.addEventListener("click", () => {
+        this._emitCta("course", link.getAttribute("href"));
+      });
+      const icon = document.createElement("span");
+      icon.className = "icacademy-home-promo__icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML = this._promoBarIconSvg();
+      const text = document.createElement("span");
+      text.className = "icacademy-home-promo__text";
+      link.append(icon, text);
+      bar.appendChild(link);
+      this._promoBar = bar;
+      this._promoLink = link;
+      this._promoText = text;
+    }
+    this._syncPromoBarContent();
+    this._schedulePromoBarMount();
+  }
+
+  _stopPromoBar() {
+    if (this._promoRetryTimer) {
+      clearTimeout(this._promoRetryTimer);
+      this._promoRetryTimer = null;
+    }
+    if (this._promoBar) this._promoBar.remove();
+    this._promoBar = null;
+    this._promoLink = null;
+    this._promoText = null;
+    const style = document.getElementById("icacademy-home-promo-style");
+    if (style) style.remove();
+  }
+
   connectedCallback() {
     this.render();
     icScheduleSoon(() => this._applyFullBleedCss(), 1500);
+    this._startPromoBar();
     this._startChristmasEffects();
     this.shadowRoot.addEventListener("click", this._onClick);
     window.addEventListener("resize", this._applyFullBleedCss);
@@ -721,6 +835,7 @@ class HomeHub extends HTMLElement {
       this._icRestTimer = null;
     }
     this._stopChristmasEffects();
+    this._stopPromoBar();
     this.shadowRoot.removeEventListener("click", this._onClick);
     window.removeEventListener("resize", this._applyFullBleedCss);
     window.removeEventListener("orientationchange", this._applyFullBleedCss);
@@ -730,7 +845,17 @@ class HomeHub extends HTMLElement {
   }
 
   attributeChangedCallback() {
-    if (this.isConnected) this.render();
+    if (this.isConnected) {
+      this.render();
+      if (HOME_PROMO_BAR.enabled) {
+        this._syncPromoBarContent();
+        this._schedulePromoBarMount();
+        if (this._xmasHat) {
+          this._xmasHat.href = (this.isEn ? "" : "/zh") + "/short-term-course/christmas-workshop-2026";
+          this._xmasHat.setAttribute("aria-label", this.isEn ? "Christmas workshops" : "聖誕工作坊");
+        }
+      }
+    }
   }
 
   get waUrl() {
