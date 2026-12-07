@@ -18,6 +18,17 @@ const courseSrc = readFileSync(join(root, "christmas-workshop-course.js"), "utf8
 
 const SLUGS = LANDING_COURSES.map((c) => c.slug);
 
+/** Live Wix inner pages (7 published Dec 2026). CE resolves slug from URL pathname; optional `course` attr matches slug. */
+const LIVE_INNER_WIX_COURSE_ATTRS = [
+  "dreamy-candy-house",
+  "magic-crystal-kaleidoscope",
+  "festive-metal-embossing",
+  "stained-glass-light-colour",
+  "christmas-eve-blessings-acrylic",
+  "christmas-adventure-board-game",
+  "christmas-fairytale-illustration-towel",
+];
+
 const IMAGE_IDS = [...new Set(LANDING_COURSES.map((c) => c.imageId))];
 
 const VERBATIM_ZH = [
@@ -64,6 +75,29 @@ test("christmas-workshop-2026 inlines WhatsApp GTM tracking", () => {
   assert.ok(parentSrc.includes('event: "whatsapp_click"'));
   assert.ok(parentSrc.includes("trackChristmasWaClick"));
   assert.match(parentSrc, /wa\\.me/i);
+});
+
+test("christmas-workshop-course: live Wix course attribute values resolve (pathname + attr)", async () => {
+  for (const slug of LIVE_INNER_WIX_COURSE_ATTRS) {
+    const url = `https://www.icacademy.com.hk/short-term-course/christmas-workshop-2026/${slug}`;
+    const win = new Window({ url, settings: { disableIframePageLoading: true } });
+    win.eval(courseSrc);
+    const el = win.document.createElement("christmas-workshop-course");
+    win.document.body.appendChild(el);
+    assert.ok(!el.shadowRoot.innerHTML.includes("Course not found"), `${slug}: URL pathname should resolve`);
+    await win.happyDOM.abort();
+    win.close();
+  }
+  for (const slug of LIVE_INNER_WIX_COURSE_ATTRS) {
+    const win = new Window({ url: "about:blank", settings: { disableIframePageLoading: true } });
+    win.eval(courseSrc);
+    const el = win.document.createElement("christmas-workshop-course");
+    el.setAttribute("course", slug);
+    win.document.body.appendChild(el);
+    assert.ok(!el.shadowRoot.innerHTML.includes("Course not found"), `${slug}: course="${slug}" should resolve`);
+    await win.happyDOM.abort();
+    win.close();
+  }
 });
 
 test("christmas-workshop-course inlines WhatsApp GTM tracking", () => {
