@@ -9,31 +9,16 @@ import {
   WORKSHOP_ART_SLUGS,
   workshopArtPosition,
 } from "../christmas-workshop-art.js";
+import { LANDING_COURSES } from "../christmas-workshop-data.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const hubSrc = readFileSync(join(root, "short-term-courses-hub.js"), "utf8");
 const parentSrc = readFileSync(join(root, "christmas-workshop-2026.js"), "utf8");
 const courseSrc = readFileSync(join(root, "christmas-workshop-course.js"), "utf8");
 
-const SLUGS = [
-  "dreamy-candy-house",
-  "magic-crystal-kaleidoscope",
-  "festive-metal-embossing",
-  "stained-glass-light-colour",
-  "christmas-eve-blessings-acrylic",
-  "christmas-adventure-board-game",
-  "christmas-fairytale-illustration-towel",
-];
+const SLUGS = LANDING_COURSES.map((c) => c.slug);
 
-const IMAGE_IDS = [
-  "d5ba93_78630a5e577e4bf58d7d00582b6965ea~mv2.webp",
-  "d5ba93_7ebc15a01e094bc1aa042aa3f0b27f46~mv2.png",
-  "d5ba93_f5794d85282d4618987d0184eef3e839~mv2.webp",
-  "d5ba93_bf70341f41b04467b73c9ed53104b441~mv2.webp",
-  "d5ba93_5a60fddf1e514d9b9a0b6553430c4bb1~mv2.webp",
-  "d5ba93_95b1363e941e489e91475108342bbde2~mv2.webp",
-  "d5ba93_1b5a2283038842298e2318f9f9d5852d~mv2.webp",
-];
+const IMAGE_IDS = [...new Set(LANDING_COURSES.map((c) => c.imageId))];
 
 const VERBATIM_ZH = [
   "以小屋為主題，打造獨一無二的夢幻糖果屋。",
@@ -145,17 +130,22 @@ for (const slug of SLUGS) {
         assert.ok(src.includes("/v1/fill/"), `${slug}: card thumbnail should use fill (${src})`);
         assert.ok(!src.includes("/v1/fit/"), `${slug}: card thumbnail should not use fit (${src})`);
       }
-      const heroArt = el.shadowRoot.querySelector(".hero-photo .workshop-art");
-      assert.ok(heroArt, `${slug}: hero workshop art missing`);
-      const heroPos = heroArt.getAttribute("style") || "";
-      assert.match(heroPos, /background-position:/, `${slug}: hero missing background-position`);
-      const expectedPos = workshopArtPosition(slug);
-      assert.match(heroPos, new RegExp(expectedPos.replace("%", "\\%").replace(".", "\\.")), `${slug}: expected hub slot ${expectedPos}, got ${heroPos}`);
-      const othersArt = [...el.shadowRoot.querySelectorAll(".related .workshop-art")];
-      assert.equal(othersArt.length, 6, `${slug}: expected 6 other-workshop cards`);
-      for (const art of othersArt) {
-        const style = art.getAttribute("style") || "";
-        assert.match(style, /background-position:/, `${slug}: related workshop card missing background-position`);
+      const heroImg = el.shadowRoot.querySelector(".hero-photo img");
+      assert.ok(heroImg, `${slug}: hero poster image missing`);
+      const heroSrc = heroImg.getAttribute("src") || "";
+      assert.match(heroSrc, /static\.wixstatic\.com\/media\/.*\/v1\/fill\//, `${slug}: hero should use Wix fill transform`);
+      assert.ok(html.includes(lang === "zh" ? "上堂時間" : "Class times"), `${slug}: class times section missing`);
+      if (slug === "dreamy-candy-house") {
+        assert.ok(html.includes("22/12 14:30–16:45"), `${slug}: verbatim class time missing`);
+      }
+      if (slug === "gift-filled-christmas-tree") {
+        const timesText = lang === "zh" ? "時間可 WhatsApp 查詢" : "Times available on WhatsApp enquiry";
+        assert.ok(html.includes(timesText), `${slug}: WhatsApp times line missing`);
+      }
+      const otherCards = [...el.shadowRoot.querySelectorAll(".related .link-card")];
+      assert.equal(otherCards.length, 9, `${slug}: expected 9 other-workshop cards`);
+      for (const card of otherCards) {
+        assert.ok(card.querySelector("img"), `${slug}: related card should use poster image`);
       }
       const waBtn = el.shadowRoot.querySelector(".cta a.button");
       assert.ok(waBtn, `${slug}: centered WhatsApp CTA missing`);
@@ -189,19 +179,25 @@ test("christmas-workshop-course: all link-card thumbnails return image/*", async
   }
 });
 
-test("christmas-workshop-course uses the same hub-card artwork map", () => {
-  assert.deepEqual(
-    [...courseSrc.match(/const WORKSHOP_ART_SLUGS = \[([^\]]+)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]),
-    WORKSHOP_ART_SLUGS
-  );
+test("christmas-workshop catalogue embedded in both custom elements", () => {
+  assert.ok(parentSrc.includes("IC_CHRISTMAS_CATALOGUE_BEGIN"));
+  assert.ok(courseSrc.includes("IC_CHRISTMAS_CATALOGUE_BEGIN"));
+  for (const course of LANDING_COURSES) {
+    assert.ok(parentSrc.includes(`"slug": "${course.slug}"`), `parent missing ${course.slug}`);
+    assert.ok(courseSrc.includes(`"${course.slug}"`), `course CE missing ${course.slug}`);
+  }
+  assert.match(parentSrc, /posterFillUrl\(/);
+  assert.match(parentSrc, /<img src="\$\{src\}"/);
+  assert.doesNotMatch(parentSrc, /Session options|上課時段/);
+  assert.doesNotMatch(parentSrc, /preview only|預覽版本/i);
+});
+
+test("christmas-workshop-art sprite retained for legacy fallback", () => {
   for (const slug of WORKSHOP_ART_SLUGS.slice(0, 7)) {
     const pos = workshopArtPosition(slug);
     assert.ok(pos.includes("%"), slug);
   }
-  assert.equal(workshopArtPosition("magic-crystal-kaleidoscope"), `${(1 % 4) * 100 / 3}% 0%`);
-  assert.equal(workshopArtPosition("christmas-adventure-board-game"), `${(5 % 4) * 100 / 3}% 100%`);
-  // Hub still paints cards from the sprite, not the unused photos[] ids.
-  assert.match(parentSrc, /const art = `<div class="art pdf-art"/);
+  assert.ok(courseSrc.includes(WORKSHOP_ART_SPRITE));
 });
 
 test("christmas-workshop-course: hero, cards and CTA use 4:5 cover fill styles", () => {
@@ -212,10 +208,9 @@ test("christmas-workshop-course: hero, cards and CTA use 4:5 cover fill styles",
   assert.match(courseSrc, /\.workshop-art\{[\s\S]*?background-size:400% 200%/);
   assert.match(courseSrc, /@media\(max-width:767px\)\{\.hero-photo\{max-width:100%\}/);
   assert.equal((courseSrc.match(/WORKSHOP_ART_SPRITE/) || []).length >= 1, true);
-  assert.ok(courseSrc.includes(WORKSHOP_ART_SPRITE), "course page must use the hub sprite URL");
-  assert.ok(parentSrc.includes(WORKSHOP_ART_SPRITE), "hub must keep the same sprite URL");
-  assert.match(parentSrc, /\.pdf-art\{[^}]*background-size:400% 200%/);
-  assert.match(parentSrc, /class="art pdf-art"/);
+  assert.ok(courseSrc.includes(WORKSHOP_ART_SPRITE), "course page keeps sprite fallback URL");
+  assert.match(parentSrc, /\.art img\{[^}]*object-fit:cover/);
+  assert.match(parentSrc, /posterFillUrl\(/);
   assert.doesNotMatch(courseSrc, /IMAGE_OBJECT_POSITION/);
   assert.doesNotMatch(courseSrc, /"christmas-adventure-board-game": "40% center"/);
   assert.doesNotMatch(courseSrc, /"magic-crystal-kaleidoscope": "center 62%"/);
@@ -303,17 +298,18 @@ test("christmas-workshop-course: WhatsApp CTA pushes whatsapp_click to dataLayer
   win.close();
 });
 
-test("christmas-workshop-2026: detail links for 7 courses only", () => {
+test("christmas-workshop-2026: detail links for all 10 courses", () => {
   for (const slug of SLUGS) {
-    assert.ok(parentSrc.includes(`slug: '${slug}'`), `parent missing slug ${slug}`);
+    assert.ok(parentSrc.includes(`"slug": "${slug}"`), `parent missing slug ${slug}`);
   }
   assert.ok(parentSrc.includes("/short-term-course/christmas-workshop-2026/${course.slug}"));
   assert.ok(parentSrc.includes("https://www.icacademy.com.hk"));
   assert.ok(parentSrc.includes("target=\"_top\""));
-  assert.ok(parentSrc.includes("View course details →"));
-  assert.ok(parentSrc.includes("查看課程詳情 →"));
-  const snowmanBlock = parentSrc.split("Winter Snowman Wreath")[1]?.split("customElements.define")[0] || "";
-  assert.doesNotMatch(snowmanBlock, /slug:\s*'/);
+  assert.ok(parentSrc.includes("View course details"));
+  assert.ok(parentSrc.includes("查看課程詳情"));
+  assert.ok(parentSrc.includes("2 小時 15 分"));
+  assert.ok(parentSrc.includes("Ask about availability"));
+  assert.ok(parentSrc.includes("查詢空位"));
 });
 
 async function renderChristmasWorkshop(pathname) {
@@ -332,51 +328,39 @@ for (const [lang, pathPrefix] of [
   ["en", ""],
   ["zh", "/zh"],
 ]) {
-  test(`christmas-workshop-2026 cards link to the 7 course pages (${lang})`, async () => {
+  test(`christmas-workshop-2026 cards link to all 10 course pages (${lang})`, async () => {
     const { win, el } = await renderChristmasWorkshop(`${pathPrefix}/short-term-course/christmas-workshop-2026`);
     const cards = [...el.shadowRoot.querySelectorAll("article.card")];
-    assert.equal(cards.length, 8, "expected 8 workshop cards");
+    assert.equal(cards.length, 10, "expected 10 workshop cards");
+    assert.doesNotMatch(el.shadowRoot.innerHTML, /Session options|上課時段/);
 
     for (let i = 0; i < SLUGS.length; i++) {
       const href = `https://www.icacademy.com.hk${pathPrefix}/short-term-course/christmas-workshop-2026/${SLUGS[i]}`;
       const card = cards[i];
       const media = card.querySelector("a.card-media-link");
       const title = card.querySelector("h3 a.card-title-link");
+      const img = card.querySelector("img");
       const details = [...card.querySelectorAll("a.button")].find((a) =>
         /View course details|查看課程詳情/.test(a.textContent || "")
       );
       assert.ok(media, `${SLUGS[i]}: media link missing`);
       assert.ok(title, `${SLUGS[i]}: title link missing`);
+      assert.ok(img, `${SLUGS[i]}: poster image missing`);
+      assert.equal(img.getAttribute("loading"), i < 2 ? "eager" : "lazy");
       assert.ok(details, `${SLUGS[i]}: view-details button missing`);
-      assert.match(details.textContent || "", /→/);
+      assert.doesNotMatch(details.textContent || "", /→/);
       for (const a of [media, title, details]) {
         assert.equal(a.getAttribute("href"), href, `${SLUGS[i]}: unexpected href`);
         assert.equal(a.getAttribute("target"), "_top", `${SLUGS[i]}: expected target=_top`);
       }
       const waBtn = [...card.querySelectorAll("a.button")].find((a) =>
-        /Ask about availability|查詢名額/.test(a.textContent || "")
+        /Ask about availability|查詢空位/.test(a.textContent || "")
       );
       assert.ok(waBtn, `${SLUGS[i]}: WhatsApp button missing`);
       assert.match(waBtn.getAttribute("href") || "", /^https:\/\/wa\.me\/85265808022\?text=/);
       assert.equal(waBtn.getAttribute("target"), "_blank");
     }
 
-    const snowman = cards[7];
-    assert.match(snowman.textContent || "", /Winter Snowman Wreath|冬日雪人雪花環/);
-    assert.equal(snowman.querySelectorAll("a.card-media-link, a.card-title-link").length, 0);
-    assert.ok(
-      ![...snowman.querySelectorAll("a")].some((a) =>
-        /View course details|查看課程詳情|christmas-workshop-2026\//.test(
-          `${a.textContent || ""}${a.getAttribute("href") || ""}`
-        )
-      ),
-      "Winter Snowman Wreath should have no course-page link or details button"
-    );
-    const snowmanWa = [...snowman.querySelectorAll("a.button")].find((a) =>
-      /Ask about availability|查詢名額/.test(a.textContent || "")
-    );
-    assert.ok(snowmanWa, "Snowman WhatsApp button missing");
-    assert.match(snowmanWa.getAttribute("href") || "", /^https:\/\/wa\.me\/85265808022\?text=/);
     await win.happyDOM.abort();
     win.close();
   });

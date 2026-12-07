@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pretest": "node scripts/embed-christmas-catalogue.mjs",
     "test": "node --test tests/creative-art-and-clay-hub-h1.test.mjs tests/hub-deferred-paint.test.mjs tests/christmas-workshop.test.mjs tests/home-promo-bar.test.mjs",
     "preview:christmas": "node scripts/christmas-preview.mjs",
     "test:homantin-retired-url": "node tests/homantin-retired-url-parity.test.mjs"
