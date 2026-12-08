@@ -104,17 +104,211 @@
     } catch (e) {}
   }
 
+  /* IC_CHRISTMAS_CATALOGUE_BEGIN */
+  function icChristmasWorkshopCatalogue() {
+    const LANDING_COURSES = [
+    {
+        "slug": "christmas-fairytale-illustration-towel",
+        "en": "Procreate × Festive Towel",
+        "zh": "Procreate × 節日毛巾",
+        "category": [
+            "Digital art",
+            "電繪"
+        ],
+        "ageMin": 7,
+        "dates": [
+            "23/12 14:30–16:45",
+            "23/12 17:00–19:15",
+            "30/12 14:30–16:45",
+            "30/12 17:00–19:15"
+        ],
+        "imageId": "d5ba93_51100468933f40e899203bcc1896c969~mv2.png"
+    },
+    {
+        "slug": "festive-metal-embossing",
+        "en": "Festive Metal Embossing",
+        "zh": "金屬浮雕報佳音",
+        "category": [
+            "Craft",
+            "手工"
+        ],
+        "ageMin": 5,
+        "dates": [
+            "28/12 10:00–12:15",
+            "28/12 14:30–16:45",
+            "29/12 10:00–12:15",
+            "02/01 15:45–18:00"
+        ],
+        "imageId": "d5ba93_95694254dfe742f78c008dbb6f781112~mv2.png"
+    },
+    {
+        "slug": "magic-crystal-kaleidoscope",
+        "en": "Magic Crystal Kaleidoscope",
+        "zh": "魔法水晶萬花筒",
+        "category": [
+            "Clay",
+            "黏土"
+        ],
+        "ageMin": 4,
+        "dates": [
+            "23/12 10:00–12:15",
+            "29/12 14:30–16:45",
+            "30/12 14:30–16:45",
+            "02/01 09:30–11:45"
+        ],
+        "imageId": "d5ba93_2f3bd715b72d46ceb0dc10a81b5c6a28~mv2.png"
+    },
+    {
+        "slug": "dreamy-candy-house",
+        "en": "Dreamy Candy House",
+        "zh": "夢幻甜蜜糖果屋",
+        "category": [
+            "Clay",
+            "黏土"
+        ],
+        "ageMin": 3,
+        "dates": [
+            "22/12 14:30–16:45",
+            "23/12 14:30–16:45",
+            "29/12 10:00–12:15",
+            "30/12 10:00–12:15"
+        ],
+        "imageId": "d5ba93_a995c148ecd546b4b53771247840671e~mv2.png"
+    },
+    {
+        "slug": "winter-snowman-wreath",
+        "en": "Winter Snowman Wreath",
+        "zh": "冬日雪人雪花環",
+        "category": [
+            "Craft",
+            "手工"
+        ],
+        "ageMin": 3,
+        "dates": [
+            "18/12 14:30–16:45",
+            "19/12 15:45–18:00",
+            "21/12 14:30–16:45",
+            "22/12 10:00–12:15"
+        ],
+        "imageId": "d5ba93_f55fcbb7c3454cf4bba7fb3a15c2b45e~mv2.png"
+    },
+    {
+        "slug": "christmas-eve-blessings-acrylic",
+        "en": "Christmas Eve Blessings",
+        "zh": "主恩滿溢平安夜",
+        "category": [
+            "Acrylic painting",
+            "塑膠彩"
+        ],
+        "ageMin": 7,
+        "dates": [
+            "24/12 14:30–16:45",
+            "24/12 17:00–19:15",
+            "31/12 14:30–16:45",
+            "02/01 10:45–13:00"
+        ],
+        "imageId": "d5ba93_1ca89a5330a54c93946798ea03ac75e5~mv2.png"
+    },
+    {
+        "slug": "christmas-adventure-board-game",
+        "en": "Christmas Adventure",
+        "zh": "聖誕歷奇大冒險",
+        "category": [
+            "Comic art",
+            "漫畫"
+        ],
+        "ageMin": 7,
+        "dates": [
+            "23/12 17:00–19:15",
+            "28/12 14:30–16:45",
+            "30/12 14:30–16:45"
+        ],
+        "imageId": "d5ba93_c4b95e26d12249f58060c74806fed504~mv2.png"
+    },
+    {
+        "slug": "stained-glass-light-colour",
+        "en": "Stained Glass Light & Colour",
+        "zh": "幻彩玻璃光影趣",
+        "category": [
+            "Glass painting",
+            "玻璃畫"
+        ],
+        "ageMin": 7,
+        "dates": [
+            "23/12 14:30–16:45",
+            "24/12 10:00–12:15",
+            "29/12 10:00–12:15",
+            "31/12 14:30–16:45"
+        ],
+        "imageId": "d5ba93_43e7f28bddd84ab2a3ea55b9479d1960~mv2.png"
+    },
+    {
+        "slug": "gift-filled-christmas-tree",
+        "en": "Gift-Filled Christmas Tree (Painting & Clay)",
+        "zh": "禮物滿滿聖誕樹",
+        "category": [
+            "Painting & clay",
+            "畫畫＆黏土"
+        ],
+        "ageMin": 3,
+        "dates": [],
+        "timesViaWhatsApp": true,
+        "imageId": "d5ba93_f7603c9acca74d3d862b202b548ad888~mv2.jpg"
+    },
+    {
+        "slug": "heartfelt-christmas-card",
+        "en": "Heartfelt Christmas Card (Painting)",
+        "zh": "滿載心意聖誕卡",
+        "category": [
+            "Painting",
+            "畫畫"
+        ],
+        "ageMin": 5,
+        "dates": [],
+        "timesViaWhatsApp": true,
+        "imageId": "d5ba93_006081044f9341248571d52f619bf9e2~mv2.jpg"
+    }
+];
+    const DURATION = {"en":"2 hrs 15 min","zh":"2 小時 15 分"};
+    const PRICE = {"en":"HK$480 incl. materials","zh":"HK$480 包材料"};
+    const HERO_SUMMARY = {"en":"2 hrs 15 min per class | HK$480 incl. materials | Ages 3+","zh":"每堂 2 小時 15 分｜HK$480 包材料｜3 歲起"};
+    const CARD_META = {"en":"2 hrs 15 min | HK$480 incl. materials","zh":"2 小時 15 分｜HK$480 包材料"};
+    const TIMES_WHATSAPP = {"en":"Times available on WhatsApp enquiry","zh":"時間可 WhatsApp 查詢"};
+    function posterFillUrl(imageId, w, h, q) {
+      q = q === undefined ? 75 : q;
+      return "https://static.wixstatic.com/media/" + imageId + "/v1/fill/w_" + w + ",h_" + h + ",al_c,q_" + q + ",enc_auto/" + imageId;
+    }
+    function classTimesForCourse(course, zh) {
+      if (course.timesViaWhatsApp) return [zh ? TIMES_WHATSAPP.zh : TIMES_WHATSAPP.en];
+      return course.dates.slice();
+    }
+    return {
+      LANDING_COURSES,
+      DURATION,
+      PRICE,
+      HERO_SUMMARY,
+      CARD_META,
+      TIMES_WHATSAPP,
+      posterFillUrl,
+      classTimesForCourse,
+    };
+  }
+/* IC_CHRISTMAS_CATALOGUE_END */
+
   if (customElements.get("christmas-workshop-course")) return;
 
   /** @type {string[]} */
   const COURSE_SLUGS = [
-    "dreamy-candy-house",
-    "magic-crystal-kaleidoscope",
+    "christmas-fairytale-illustration-towel",
     "festive-metal-embossing",
-    "stained-glass-light-colour",
+    "magic-crystal-kaleidoscope",
+    "dreamy-candy-house",
+    "winter-snowman-wreath",
     "christmas-eve-blessings-acrylic",
     "christmas-adventure-board-game",
-    "christmas-fairytale-illustration-towel",
+    "stained-glass-light-colour",
+    "gift-filled-christmas-tree",
+    "heartfelt-christmas-card",
   ];
 
   const PARENT_SLUG = "/short-term-course/christmas-workshop-2026";
@@ -238,6 +432,18 @@
       regular: [REGULAR_DIGITAL],
       shortTerm: [SHORT_TERM_HUB, SHORT_TERM_CHRISTMAS, SHORT_TERM_PROCREATE],
     },
+    "winter-snowman-wreath": {
+      regular: [REGULAR_CREATIVE_ART],
+      shortTerm: [SHORT_TERM_HUB, SHORT_TERM_CHRISTMAS],
+    },
+    "gift-filled-christmas-tree": {
+      regular: [REGULAR_CLAY, REGULAR_DRAWING_PAINTING],
+      shortTerm: [SHORT_TERM_HUB, SHORT_TERM_CHRISTMAS],
+    },
+    "heartfelt-christmas-card": {
+      regular: [REGULAR_DRAWING_PAINTING],
+      shortTerm: [SHORT_TERM_HUB, SHORT_TERM_CHRISTMAS],
+    },
   };
   const FOOTER_ZH =
     "🌟 小班教學・專業指導・材料全包 — 多款聖誕主題工作坊，讓孩子在輕鬆愉快的氣氛中探索不同藝術媒介，享受由構思到完成作品的滿足感！";
@@ -277,9 +483,25 @@
     return `<a class="link-card" href="${escapeHtml(hrefFor(item.href))}" target="_top"><div class="link-card-media"><img src="${src}" alt="${escapeHtml(alt)}" width="${CARD_IMG_W}" height="${CARD_IMG_H}" loading="lazy" decoding="async"></div><span class="link-card-label">${escapeHtml(label)}</span></a>`;
   }
 
-  function workshopCard(course, zh, href) {
+  function workshopCard(course, zh, href, posterSrc) {
     const label = zh ? course.name.zh : course.name.en;
-    return `<a class="link-card" href="${escapeHtml(href)}" target="_top"><div class="link-card-media">${workshopArt(course.slug, label)}</div><span class="link-card-label">${escapeHtml(label)}</span></a>`;
+    const img = posterSrc
+      ? `<img src="${escapeHtml(posterSrc)}" alt="${escapeHtml(label)}" width="320" height="400" loading="lazy" decoding="async">`
+      : workshopArt(course.slug, label);
+    return `<a class="link-card" href="${escapeHtml(href)}" target="_top"><div class="link-card-media">${img}</div><span class="link-card-label">${escapeHtml(label)}</span></a>`;
+  }
+
+  function landingCourseForSlug(slug) {
+    const cat = icChristmasWorkshopCatalogue();
+    return cat.LANDING_COURSES.find((c) => c.slug === slug) || null;
+  }
+
+  function heroPosterImg(slug, alt) {
+    const landing = landingCourseForSlug(slug);
+    const cat = icChristmasWorkshopCatalogue();
+    if (!landing) return workshopArt(slug, alt);
+    const src = cat.posterFillUrl(landing.imageId, 520, 650, 78);
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="520" height="650" loading="eager" decoding="async">`;
   }
 
   const coursesBySlug = {
@@ -399,6 +621,57 @@
       },
       sessions: [],
     },
+    "winter-snowman-wreath": {
+      slug: "winter-snowman-wreath",
+      imageId: "d5ba93_f55fcbb7c3454cf4bba7fb3a15c2b45e~mv2.png",
+      imageWidth: 1080,
+      imageHeight: 1350,
+      name: { en: "Winter Snowman Wreath (Craft)", zh: "冬日雪人雪花環（手工）" },
+      creation: {
+        zh: "冬日雪人雪花環主題手工工作坊，製作節日裝飾作品；材料全包，小班教學。",
+        en: "A craft workshop themed around a winter snowman wreath — festive decoration with materials included and small-group teaching.",
+      },
+      materials: {
+        zh: ["學院提供材料（全包）"],
+        en: ["Materials provided (included)"],
+      },
+      sessions: [],
+    },
+    "gift-filled-christmas-tree": {
+      slug: "gift-filled-christmas-tree",
+      imageId: "d5ba93_f7603c9acca74d3d862b202b548ad888~mv2.jpg",
+      imageWidth: 1080,
+      imageHeight: 1350,
+      name: {
+        en: "Gift-Filled Christmas Tree (Painting & Clay)",
+        zh: "禮物滿滿聖誕樹（畫畫＆黏土）",
+      },
+      creation: {
+        zh: "禮物滿滿聖誕樹主題工作坊，結合繪畫與黏土創作；材料全包，小班教學。",
+        en: "A painting and clay workshop themed around a gift-filled Christmas tree — materials included and small-group teaching.",
+      },
+      materials: {
+        zh: ["學院提供材料（全包）"],
+        en: ["Materials provided (included)"],
+      },
+      sessions: [],
+    },
+    "heartfelt-christmas-card": {
+      slug: "heartfelt-christmas-card",
+      imageId: "d5ba93_006081044f9341248571d52f619bf9e2~mv2.jpg",
+      imageWidth: 1080,
+      imageHeight: 1350,
+      name: { en: "Heartfelt Christmas Card (Painting)", zh: "滿載心意聖誕卡（畫畫）" },
+      creation: {
+        zh: "滿載心意聖誕卡主題繪畫工作坊，製作節日賀卡；材料全包，小班教學。",
+        en: "A painting workshop to create a heartfelt Christmas card — materials included and small-group teaching.",
+      },
+      materials: {
+        zh: ["學院提供材料（全包）"],
+        en: ["Materials provided (included)"],
+      },
+      sessions: [],
+    },
   };
 
   function pagePathnames() {
@@ -439,6 +712,12 @@
   .back:hover{text-decoration:underline}
     .hero-photo{margin:0 auto 36px;width:100%;max-width:520px;aspect-ratio:4/5;border-radius:22px;overflow:hidden;border:1px solid #e5e0d5;box-shadow:0 14px 34px rgba(39,74,41,.12);background:#f3eee4;position:relative}
     .hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+    .course-facts{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:10px}
+    .course-facts li{padding:12px 16px;background:#fff;border:1px solid #ebe5da;border-radius:12px;font-size:.98rem}
+    .course-facts li strong{color:#284c37}
+    .session-times{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+    .session-times li{padding:10px 14px;background:#fff;border:1px solid #ebe5da;border-radius:12px;font-size:.98rem}
+    .session-times li:before{content:'❄ ';color:#547c83}
     .workshop-art{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:auto;aspect-ratio:300/260;background-image:url('${WORKSHOP_ART_SPRITE}');background-size:400% 200%;background-repeat:no-repeat;background-color:#f3eee4}
     .eyebrow{font-size:.75rem;letter-spacing:.18em;font-weight:800;color:#a32934;text-transform:uppercase}
     h1{font-family:Georgia,'Noto Serif TC',serif;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:500;color:#284c37;margin:10px 0 28px}
@@ -535,11 +814,15 @@
           )
         );
 
+      const cat = icChristmasWorkshopCatalogue();
+      const landingRow = landingCourseForSlug(slug);
       const others = COURSE_SLUGS.filter((s) => s !== slug)
         .map((s) => {
           const c = coursesBySlug[s];
           const href = `${this.path(PARENT_SLUG)}/${s}`;
-          return workshopCard(c, zh, href);
+          const row = cat.LANDING_COURSES.find((x) => x.slug === s);
+          const poster = row ? cat.posterFillUrl(row.imageId, 320, 400, 75) : "";
+          return workshopCard(c, zh, href, poster);
         })
         .join("");
 
@@ -552,11 +835,31 @@
       const regularLinks = related.regular.map((item) => imageCard(item, zh, hrefPath)).join("");
       const shortTermLinks = related.shortTerm.map((item) => imageCard(item, zh, hrefPath)).join("");
 
+      const classTimes =
+        landingRow && typeof cat.classTimesForCourse === "function"
+          ? cat.classTimesForCourse(landingRow, zh)
+          : [];
+      const durationLine = zh
+        ? `時長：${cat.DURATION.zh}`
+        : `Duration: ${cat.DURATION.en}`;
+      const priceLine = zh ? `學費：${cat.PRICE.zh}` : `Fee: ${cat.PRICE.en}`;
+      const ageLine = landingRow
+        ? zh
+          ? `適合年齡：${landingRow.ageMin} 歲+`
+          : `Ages: ${landingRow.ageMin}+`
+        : "";
+      const factsBlock = `<section class="section" aria-labelledby="facts-heading"><h2 id="facts-heading">${t(
+        "Workshop details",
+        "課程資訊"
+      )}</h2><ul class="course-facts"><li><strong>${escapeHtml(durationLine)}</strong></li><li><strong>${escapeHtml(
+        priceLine
+      )}</strong></li>${ageLine ? `<li><strong>${escapeHtml(ageLine)}</strong></li>` : ""}</ul></section>`;
       const sessionsBlock =
-        Array.isArray(course.sessions) && course.sessions.length
-          ? `<div class="section"><h2>${t("Session options", "上課時段")}</h2><ul class="materials">${course.sessions
-              .map((d) => `<li>${d}</li>`)
-              .join("")}</ul></div>`
+        classTimes.length > 0
+          ? `<section class="section" aria-labelledby="times-heading"><h2 id="times-heading">${t(
+              "Class times",
+              "上堂時間"
+            )}</h2><ul class="session-times">${classTimes.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul></section>`
           : "";
 
       this.shadowRoot.innerHTML = `
@@ -574,7 +877,9 @@
       )}</a>
             <p class="eyebrow">IC Academy · Christmas Workshop 2026</p>
             <h1>${zh ? course.name.zh : course.name.en}</h1>
-            <figure class="hero-photo">${workshopArt(slug, zh ? course.name.zh : course.name.en)}</figure>
+            <figure class="hero-photo">${heroPosterImg(slug, zh ? course.name.zh : course.name.en)}</figure>
+            ${factsBlock}
+            ${sessionsBlock}
             <section class="section" aria-labelledby="creation-heading">
               <h2 id="creation-heading">${t("What you will create and make", "創作及製作內容")}</h2>
               <p>${zh ? course.creation.zh : course.creation.en}</p>
@@ -583,7 +888,6 @@
               <h2 id="materials-heading">${t("Materials and tools", "所需材料與工具")}</h2>
               <ul class="materials">${materials}</ul>
             </section>
-            ${sessionsBlock}
             <p class="footer-note">${zh ? FOOTER_ZH : FOOTER_EN}</p>
             <div class="cta"><a class="button" href="${wa}" target="_blank" rel="noopener noreferrer">${t("Enquire on WhatsApp", "WhatsApp 查詢名額")}</a></div>
             <div class="related">
