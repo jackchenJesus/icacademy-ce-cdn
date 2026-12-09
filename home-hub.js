@@ -78,6 +78,19 @@ const HERO_SLIDE_ALT = [
     // ignore
   }
 })();
+/**
+ * CLS guard (2026-12-09), release half. The footer is held out of layout by a Wix Custom Code
+ * <style> in <head> (see README item 6, step B) until this attribute is set. Safe without the
+ * Custom Code: the attribute is simply set and nothing changes.
+ */
+function icReleaseFooter() {
+  try {
+    document.documentElement.setAttribute("data-ic-home-ready", "1");
+  } catch (e) {
+    // ignore
+  }
+}
+
 function icScheduleHubRest(host, paintRest, imgSelector) {
   const root = host && host.shadowRoot;
   if (!root) return;
@@ -402,6 +415,14 @@ h1, h2, h3 { line-height: 1.28; margin: 0 0 12px; font-weight: 800; }
   background: #fff; color: var(--navy); border: 2px solid var(--navy);
 }
 .btn-outline-white { background: transparent; color: #fff; border: 2px solid #fff; }
+
+.promo-bar { width: 100%; box-sizing: border-box; background: #f5b7c0; border-bottom: 1px solid rgba(24,45,60,.08); }
+.promo-link { display: flex; align-items: flex-start; gap: 10px; max-width: 1440px; margin: 0 auto; padding: 10px 16px; box-sizing: border-box; color: #182d3c; text-decoration: underline; text-underline-offset: 2px; font-size: 15px; line-height: 1.45; font-weight: 600; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.promo-link:hover, .promo-link:focus-visible { color: #0f1f2a; }
+.promo-icon { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 1px; }
+.promo-icon svg { display: block; width: 100%; height: 100%; }
+.promo-text { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 900px) { .promo-link { padding: 11px 28px; font-size: 16px; align-items: center; } .promo-icon { margin-top: 0; } }
 
 .hero {
   position: relative; width: 100%;
@@ -815,7 +836,6 @@ class HomeHub extends HTMLElement {
   connectedCallback() {
     this.render();
     icScheduleSoon(() => this._applyFullBleedCss(), 1500);
-    this._startPromoBar();
     this._startChristmasEffects();
     this.shadowRoot.addEventListener("click", this._onClick);
     window.addEventListener("resize", this._applyFullBleedCss);
@@ -829,6 +849,7 @@ class HomeHub extends HTMLElement {
   }
 
   disconnectedCallback() {
+    window.clearTimeout(this._icFooterTimer);
     if (this._icRestTimer != null) {
       try { if (typeof cancelIdleCallback === "function") cancelIdleCallback(this._icRestTimer); } catch (e) {}
       clearTimeout(this._icRestTimer);
@@ -848,8 +869,6 @@ class HomeHub extends HTMLElement {
     if (this.isConnected) {
       this.render();
       if (HOME_PROMO_BAR.enabled) {
-        this._syncPromoBarContent();
-        this._schedulePromoBarMount();
         if (this._xmasHat) {
           this._xmasHat.href = (this.isEn ? "" : "/zh") + "/short-term-course/christmas-workshop-2026";
           this._xmasHat.setAttribute("aria-label", this.isEn ? "Christmas workshops" : "聖誕工作坊");
@@ -1130,6 +1149,7 @@ class HomeHub extends HTMLElement {
 
       <style>${STYLES}</style>
       <div class="hub">
+        ${HOME_PROMO_BAR.enabled ? `<div class="promo-bar" role="region" aria-label="${t("News and promotions", "最新消息及推廣")}"><a class="promo-link" data-action="course" href="${this.isEn ? HOME_PROMO_BAR.href.en : HOME_PROMO_BAR.href.zh}" aria-label="${this.isEn ? HOME_PROMO_BAR.text.en : HOME_PROMO_BAR.text.zh}"><span class="promo-icon" aria-hidden="true">${this._promoBarIconSvg()}</span><span class="promo-text">${this.isEn ? HOME_PROMO_BAR.text.en : HOME_PROMO_BAR.text.zh}</span></a></div>` : ""}
         <section class="hero" aria-label="${t("Homepage slideshow", "首頁圖片輪播")}">
           <div class="hero-slides">
             ${SLIDES.map((src, i) => {
@@ -1426,6 +1446,10 @@ class HomeHub extends HTMLElement {
     this._applyFullBleedCss();
     this._collapseTrailingGap();
     this._goSlide(this._slide);
+    // Wix can re-mount this element once after hydration, so release the held footer only after
+    // the paint has stayed put for 1.2s (any disconnect cancels the pending release).
+    window.clearTimeout(this._icFooterTimer);
+    this._icFooterTimer = window.setTimeout(icReleaseFooter, 1200);
   }
 
   render() {
