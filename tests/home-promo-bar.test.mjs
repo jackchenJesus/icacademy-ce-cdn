@@ -24,6 +24,9 @@ test("HOME_PROMO_BAR config defaults on for Christmas workshop", () => {
   assert.match(src, /2026 Christmas Workshop/);
   assert.match(src, /2026 聖誕藝術工作坊/);
   assert.match(src, /\/short-term-course\/christmas-workshop-2026/);
+  assert.match(src, /overflow-wrap:anywhere/);
+  assert.match(src, /\.icacademy-home-promo__link\{[^}]*min-width:0/);
+  assert.match(src, /_syncFullBleedWidthRule/);
 });
 
 test("home-hub renders promo bar inside shadow DOM as first child of .hub", () => {

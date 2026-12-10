@@ -738,13 +738,14 @@ class HomeHub extends HTMLElement {
     const style = document.createElement("style");
     style.id = "icacademy-home-promo-style";
     style.textContent = `
-      .icacademy-home-promo{width:100%;box-sizing:border-box;background:#f5b7c0;border-bottom:1px solid rgba(24,45,60,.08);position:relative;z-index:9990}
-      .icacademy-home-promo__link{display:flex;align-items:flex-start;gap:10px;max-width:1440px;margin:0 auto;padding:10px 16px;color:#182d3c;text-decoration:underline;text-underline-offset:2px;font-size:15px;line-height:1.45;font-weight:600;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+      .icacademy-home-promo{width:100vw;max-width:100%;box-sizing:border-box;background:#f5b7c0;border-bottom:1px solid rgba(24,45,60,.08);position:relative;z-index:9990;overflow-x:clip}
+      .icacademy-home-promo__link{display:flex;align-items:flex-start;gap:10px;width:100%;max-width:min(1440px,100%);min-width:0;box-sizing:border-box;margin:0 auto;padding:10px 16px;color:#182d3c;text-decoration:none;font-size:15px;line-height:1.45;font-weight:600;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
       .icacademy-home-promo__link:hover,.icacademy-home-promo__link:focus-visible{color:#0f1f2a}
       .icacademy-home-promo__icon{flex:0 0 20px;width:20px;height:20px;margin-top:1px}
       .icacademy-home-promo__icon svg{display:block;width:100%;height:100%}
-      .icacademy-home-promo__text{flex:1 1 auto;min-width:0}
+      .icacademy-home-promo__text{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:break-word;text-decoration:underline;text-underline-offset:2px}
       @media (min-width:900px){.icacademy-home-promo__link{padding:11px 28px;font-size:16px;align-items:center}.icacademy-home-promo__icon{margin-top:0}}
+      @media (max-width:480px){#SITE_HEADER,#masterPage,#PAGES_CONTAINER,#SITE_PAGES{width:100%!important;max-width:100vw!important;overflow-x:clip!important}}
     `;
     document.head.appendChild(style);
   }
@@ -818,9 +819,23 @@ class HomeHub extends HTMLElement {
     }
     this._syncPromoBarContent();
     this._schedulePromoBarMount();
+    if (!this._promoResize) {
+      this._promoResize = () => {
+        if (this._promoBar) {
+          const vw = this._viewportWidth();
+          if (vw) this._promoBar.style.setProperty("width", `${vw}px`, "important");
+        }
+      };
+      window.addEventListener("resize", this._promoResize, { passive: true });
+    }
+    this._promoResize();
   }
 
   _stopPromoBar() {
+    if (this._promoResize) {
+      window.removeEventListener("resize", this._promoResize);
+      this._promoResize = null;
+    }
     if (this._promoRetryTimer) {
       clearTimeout(this._promoRetryTimer);
       this._promoRetryTimer = null;
@@ -958,6 +973,18 @@ class HomeHub extends HTMLElement {
     document.head.appendChild(style);
   }
 
+  _syncFullBleedWidthRule(vw) {
+    if (!vw) return;
+    const id = "home-hub-bleed-width";
+    let style = document.getElementById(id);
+    if (!style) {
+      style = document.createElement("style");
+      style.id = id;
+      document.head.appendChild(style);
+    }
+    style.textContent = `html body home-hub[data-fullbleed="1"]{width:${vw}px!important;max-width:${vw}px!important;min-width:0!important}`;
+  }
+
   _viewportWidth() {
     return document.documentElement.clientWidth || window.innerWidth || 0;
   }
@@ -1021,12 +1048,18 @@ class HomeHub extends HTMLElement {
       if (!vw) return;
 
       this.setAttribute("data-fullbleed", "1");
+      this._syncFullBleedWidthRule(vw);
       this.style.setProperty("position", "relative", "important");
       this.style.setProperty("left", "0", "important");
       this.style.setProperty("width", `${vw}px`, "important");
       this.style.setProperty("max-width", `${vw}px`, "important");
       this.style.setProperty("min-width", `${vw}px`, "important");
-      this.style.setProperty("margin-left", `calc(50% - ${vw / 2}px)`, "important");
+      let marginLeft = `calc(50% - ${vw / 2}px)`;
+      try {
+        const parentW = this.parentElement && this.parentElement.getBoundingClientRect().width;
+        if (parentW > vw + 2) marginLeft = "0";
+      } catch (e) {}
+      this.style.setProperty("margin-left", marginLeft, "important");
       this.style.setProperty("margin-right", "0", "important");
       this.style.setProperty("padding", "0", "important");
       this.style.setProperty("height", "auto", "important");
