@@ -29,6 +29,10 @@ const IMG = {
   heroSm: mediaUrl("52f9c8_acddadfcc06c418eb615f04ada74af7c~mv2.webp", 640, 360, 70),
   hero: mediaUrl("52f9c8_acddadfcc06c418eb615f04ada74af7c~mv2.webp", 960, 540, 75),
   heroLg: mediaUrl("52f9c8_acddadfcc06c418eb615f04ada74af7c~mv2.webp", 1280, 720, 75),
+  // Phone crops (4:5, centre crop = what object-fit:cover already shows in the 520px-high phone hero).
+  // Full-size source pixels for the visible box keep slide 1's LCP size from being beaten by slide 3 later.
+  heroP640: mediaUrl("52f9c8_acddadfcc06c418eb615f04ada74af7c~mv2.webp", 640, 800, 72),
+  heroP960: mediaUrl("52f9c8_acddadfcc06c418eb615f04ada74af7c~mv2.webp", 960, 1200, 72),
   slide2: "https://static.wixstatic.com/media/52f9c8_b9bb1788d34745399a3f911317a0d04c~mv2.webp",
   slide2Portrait: mediaUrl("52f9c8_b9bb1788d34745399a3f911317a0d04c~mv2.webp", 1280, 2048, 82),
   slide3: mediaUrl("52f9c8_4df76b0d433f44a497ac2d27599f5ab4~mv2.webp", 1280, 900, 75),
@@ -65,15 +69,20 @@ const HERO_SLIDE_ALT = [
 (function preloadHeroLcp() {
   try {
     if (document.querySelector("link[data-home-hub-hero-preload]")) return;
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = IMG.heroSm;
-    link.setAttribute("fetchpriority", "high");
-    link.setAttribute("imagesrcset", `${IMG.heroSm} 640w, ${IMG.hero} 960w, ${IMG.heroLg} 1280w`);
-    link.setAttribute("imagesizes", "100vw");
-    link.setAttribute("data-home-hub-hero-preload", "1");
-    document.head.appendChild(link);
+    const add = (media, srcset, href) => {
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = href;
+      link.media = media;
+      link.setAttribute("fetchpriority", "high");
+      link.setAttribute("imagesrcset", srcset);
+      link.setAttribute("imagesizes", "100vw");
+      link.setAttribute("data-home-hub-hero-preload", "1");
+      document.head.appendChild(link);
+    };
+    add("(max-width: 480px)", `${IMG.heroP640} 640w, ${IMG.heroP960} 960w`, IMG.heroP640);
+    add("(min-width: 481px)", `${IMG.heroSm} 640w, ${IMG.hero} 960w, ${IMG.heroLg} 1280w`, IMG.heroSm);
   } catch (e) {
     // ignore
   }
@@ -430,6 +439,7 @@ h1, h2, h3 { line-height: 1.28; margin: 0 0 12px; font-weight: 800; }
   display: flex; align-items: center; overflow: hidden; background: #f3f3f3;
 }
 .hero-slides { position: absolute; inset: 0; }
+.hero-slides picture { display: contents; }
 .hero-slides img {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: center;
@@ -1155,7 +1165,7 @@ class HomeHub extends HTMLElement {
             ${SLIDES.map((src, i) => {
               const alt = t(HERO_SLIDE_ALT[i].en, HERO_SLIDE_ALT[i].zh);
               if (i === 0) {
-                return `<img src="${IMG.heroSm}" srcset="${IMG.heroSm} 640w, ${IMG.hero} 960w, ${IMG.heroLg} 1280w" sizes="100vw" alt="${alt}" fetchpriority="high" decoding="async" class="${i === this._slide ? "is-active" : ""}" width="1280" height="720" />`;
+                return `<picture><source media="(max-width: 480px)" srcset="${IMG.heroP640} 640w, ${IMG.heroP960} 960w" sizes="100vw"><img src="${IMG.heroSm}" srcset="${IMG.heroSm} 640w, ${IMG.hero} 960w, ${IMG.heroLg} 1280w" sizes="100vw" alt="${alt}" fetchpriority="high" decoding="async" class="${i === this._slide ? "is-active" : ""}" width="1280" height="720" /></picture>`;
               }
               return `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" class="${i === this._slide ? "is-active" : ""}" width="1280" height="900" ${i === 1 ? 'style="object-fit:contain;object-position:75% center;background:#e9e7e3"' : ""} />`;
             }).join("")}
